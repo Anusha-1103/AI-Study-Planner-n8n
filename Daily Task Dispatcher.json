@@ -1,0 +1,311 @@
+{
+  "name": "Daily Task Dispatcher",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -64,
+        0
+      ],
+      "id": "27486c15-1137-48da-b91d-fb1c53ba7e6a",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1m6b1AlqCeEKTpmG7xCwwaluf6JDXE8SXwtarQmlWoSo",
+          "mode": "list",
+          "cachedResultName": "RPA Project",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1m6b1AlqCeEKTpmG7xCwwaluf6JDXE8SXwtarQmlWoSo/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1m6b1AlqCeEKTpmG7xCwwaluf6JDXE8SXwtarQmlWoSo/edit#gid=0"
+        },
+        "options": {
+          "returnFirstMatch": true
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        112,
+        0
+      ],
+      "id": "28477c13-6130-493e-a649-c6eab694ab00",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "a4mZmfmtuMd6XbAI",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "be3aac6b-7622-446a-87de-c2c4419f3ef6",
+              "name": "day_number",
+              "value": "={{ Math.floor((Date.now() - new Date($json[\"created_at\"]).getTime()) / (1000*60*60*24)) + 1 }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        448,
+        0
+      ],
+      "id": "59069e06-1231-4aa6-8f50-63f6c5a1dcc9",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "79e3c848-ac0f-422c-a7fc-7a6c28470e97",
+              "name": "today_plan",
+              "value": "={{\n(() => {\n  const plan = $json[\"study_plan\"];\n  const day = $json[\"day_number\"];\n\n  if (!plan || !day) return \"Missing data\";\n\n  const matches = plan.match(/Day (\\d+)(?:-(\\d+))?:[\\s\\S]*?(?=\\* Day |\\*\\*|$)/g);\n\n  if (!matches) return \"No plan found\";\n\n  for (let block of matches) {\n    const range = block.match(/Day (\\d+)(?:-(\\d+))?/);\n    const start = parseInt(range[1]);\n    const end = range[2] ? parseInt(range[2]) : start;\n\n    if (day >= start && day <= end) {\n      return block;\n    }\n  }\n\n  return \"No plan for today\";\n})()\n}}",
+              "type": "string"
+            },
+            {
+              "id": "e2eb16cb-e0b6-4d0f-affb-fc5b02f5c828",
+              "name": "motivation",
+              "value": "={{ [\"You got this 💪\", \"Stay sharp 🧠\", \"Consistency wins 🔥\", \"One step closer 🚀\"][Math.floor(Math.random()*4)] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        624,
+        0
+      ],
+      "id": "0144e568-f7b1-4f66-b181-5bdb3129dbc4",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "chatId": "1391295870",
+        "text": "=📅 Day {{$json[\"day_number\"]}}\n\n🎯 Task:\n{{$json[\"today_plan\"]}}\n\n🔥 {{$json[\"motivation\"]}}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        832,
+        0
+      ],
+      "id": "13e18b16-0342-442a-8388-2371b4337975",
+      "name": "Send a text message",
+      "webhookId": "bff70e78-5672-4c1a-8e30-f441b73b4c5e",
+      "credentials": {
+        "telegramApi": {
+          "id": "el23311QQr1Cc5GZ",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://openrouter.ai/api/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value":"Bearer YOUR_OPENROUTER_API_KEY"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ \nJSON.stringify({\n  model: \"openai/gpt-4o-mini\",\n  messages: [\n    {\n      role: \"user\",\n      content: `You are a quiz generator.\n\nBased on the following study topic, create:\n- 3 MCQs\n- 1 short answer question\n\n⚠️ DO NOT include answers.\n\nTopic:\n${$node[\"Edit Fields1\"].json[\"today_plan\"]}\n\nFormat:\n\nQ1:\nA)\nB)\nC)\nD)\n\nQ2:\n...\n\nQ3:\n...\n\nShort Answer:\n...`\n    }\n  ]\n})\n}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1024,
+        0
+      ],
+      "id": "e94e2085-65e4-478b-a96d-bdaeba28b452",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "chatId": "1391295870",
+        "text": "=🧠 Quiz Time (Day {{$node[\"Edit Fields1\"].json[\"day_number\"]}})\n\nSubject: {{$node[\"Edit Fields1\"].json[\"subjects\"]}}\n\n{{$node[\"HTTP Request\"].json[\"choices\"][0][\"message\"][\"content\"]}}\n\n📩 Submit your answers here:\n\n🔥 Stay consistent!",
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "Open Quiz Form",
+                    "additionalFields": {
+                      "url": "={{ \n\"https://docs.google.com/forms/d/e/1FAIpQLScwUbT97Os9rM8nnnsAKfqgwg-FTHLzFfF53TQ_jWnJ3AUX_Q/viewform?usp=pp_url&entry.257643308=\" \n+ $node[\"Edit Fields1\"].json[\"name\"] \n+ \"&entry.706720196=\" \n+ $node[\"Edit Fields1\"].json[\"day_number\"] \n}}"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1200,
+        0
+      ],
+      "id": "35257050-8d82-428d-9b5c-4c7b95559743",
+      "name": "Send a text message1",
+      "webhookId": "2271e5f6-cbfc-4dba-b045-b82bb682bbe7",
+      "credentials": {
+        "telegramApi": {
+          "id": "el23311QQr1Cc5GZ",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "return [$input.all().reverse().find(item => item.json.name)];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        288,
+        0
+      ],
+      "id": "716cc4c6-1684-41d9-9f1d-6e24d95b8d43",
+      "name": "Code in JavaScript"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Send a text message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "9246e011-4a37-4316-8ac0-52abf42f578f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "7ff96f2d046d5eff1b95104bc5153a5ae2fc0a376533b305dd7c47af2ece7942"
+  },
+  "id": "ZXQzW99OZju2QHYS",
+  "tags": []
+}

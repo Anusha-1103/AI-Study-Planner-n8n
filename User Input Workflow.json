@@ -1,0 +1,358 @@
+{
+  "name": "User Input Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "study-input",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -128,
+        -96
+      ],
+      "id": "245dfca9-b80e-4a04-b8db-45889cea4cfa",
+      "name": "Webhook",
+      "webhookId": "e06180f1-d119-4607-93f4-ed84a09f1c12"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a9f3d680-7a88-40f9-ae0a-7be42f4ddb2c",
+              "name": "name",
+              "value": "={{$json.body.name}}",
+              "type": "string"
+            },
+            {
+              "id": "7314588f-c05d-4a8b-9a7b-e308a960a16a",
+              "name": "subjects",
+              "value": "={{$json.body.subjects}}",
+              "type": "string"
+            },
+            {
+              "id": "e6bf8904-ed0a-46f3-9815-95327d43d8bb",
+              "name": "exam_date",
+              "value": "={{$json.body.exam_date}}",
+              "type": "string"
+            },
+            {
+              "id": "203653fa-d01f-41d9-b416-20539838e802",
+              "name": "daily_hours",
+              "value": "={{$json.body.daily_hours}}",
+              "type": "string"
+            },
+            {
+              "id": "762d0af9-ce47-48e7-8358-17cc70e2de27",
+              "name": "level",
+              "value": "={{$json.body.level}}",
+              "type": "string"
+            },
+            {
+              "id": "75384338-7d2d-4296-ad6a-1e02bffae2a5",
+              "name": "",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "e630fc23-3680-41ca-a775-46d778ac6624",
+              "name": "created_at",
+              "value": "={{ new Date().toISOString() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        64,
+        -96
+      ],
+      "id": "33022aef-acc7-4b8a-9dc8-9c2b7db2009e",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://openrouter.ai/api/v1/chat/completions",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": []
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer YOUR_OPENROUTER_API_KEY"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"meta-llama/llama-3-8b-instruct\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"Create a day-wise study plan for {{$json.subjects}} for an {{$json.level}} student studying {{$json.daily_hours}} hours daily until {{$json.exam_date}}.\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        320,
+        -112
+      ],
+      "id": "0cea147d-4d3b-4a3b-be13-3ac60395e661",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1m6b1AlqCeEKTpmG7xCwwaluf6JDXE8SXwtarQmlWoSo",
+          "mode": "list",
+          "cachedResultName": "RPA Project",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1m6b1AlqCeEKTpmG7xCwwaluf6JDXE8SXwtarQmlWoSo/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1m6b1AlqCeEKTpmG7xCwwaluf6JDXE8SXwtarQmlWoSo/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "name": "={{$json[\"name\"]}}",
+            "subjects": "={{$json[\"subjects\"]}}",
+            "exam_date": "={{$json[\"exam_date\"]}}",
+            "daily_hours": "={{$json[\"daily_hours\"]}}",
+            "level": "={{$json[\"level\"]}}",
+            "study_plan": "={{$json[\"study_plan\"]}}",
+            "created_at": "={{ $json[\"created_at\"] }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "subjects",
+              "displayName": "subjects",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "exam_date",
+              "displayName": "exam_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "daily_hours",
+              "displayName": "daily_hours",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "level",
+              "displayName": "level",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "study_plan",
+              "displayName": "study_plan",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        752,
+        -112
+      ],
+      "id": "aced07d6-854b-473f-86ed-0bf1afe7f74e",
+      "name": "Append row in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "a4mZmfmtuMd6XbAI",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3aed171f-7fff-442f-af23-116d580127f0",
+              "name": "created_at",
+              "value": "={{ $item(0).$node[\"Edit Fields\"].json.created_at }}",
+              "type": "string"
+            },
+            {
+              "id": "8766d51a-851d-4e2d-a1dd-12b6444cebbf",
+              "name": "study_plan",
+              "value": "={{ $item(0).$node[\"HTTP Request\"].json.choices[0].message.content }}",
+              "type": "string"
+            },
+            {
+              "id": "0f89e6ab-bb57-45bf-92d6-76cac058f299",
+              "name": "",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        544,
+        -112
+      ],
+      "id": "05182655-5de5-44cc-8b8d-765054d297eb",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        432,
+        -384
+      ],
+      "id": "0412d2e3-3229-41df-8632-7df7f442d028",
+      "name": "Merge"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "43095e58-d8d3-494c-a649-7add9f6c7b8e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "7ff96f2d046d5eff1b95104bc5153a5ae2fc0a376533b305dd7c47af2ece7942"
+  },
+  "id": "xrWwOTu0NNDv2e1N",
+  "tags": []
+}

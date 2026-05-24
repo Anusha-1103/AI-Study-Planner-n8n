@@ -1,0 +1,143 @@
+{
+  "name": "Quiz Evaluation",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 1
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -160,
+        -16
+      ],
+      "id": "72bdc025-4709-40c8-899e-f7b30f75ad5b",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1uzyo1Pk4pBv-7nNQ3Wja6G7vYzfINO6CmSelvIng8bc",
+          "mode": "list",
+          "cachedResultName": "Quiz Responses",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1uzyo1Pk4pBv-7nNQ3Wja6G7vYzfINO6CmSelvIng8bc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 338864619,
+          "mode": "list",
+          "cachedResultName": "Form Responses 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1uzyo1Pk4pBv-7nNQ3Wja6G7vYzfINO6CmSelvIng8bc/edit#gid=338864619"
+        },
+        "options": {
+          "returnFirstMatch": false
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        80,
+        -16
+      ],
+      "id": "025494d9-8611-4c33-a0e5-535316840290",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "a4mZmfmtuMd6XbAI",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get form data\nconst data = $json;\n\n// -------------------\n// DAY → SUBJECT MAP\n// -------------------\nlet subject = \"\";\n\nif (data.Day <= 5) subject = \"OS\";\nelse if (data.Day <= 10) subject = \"DBMS\";\nelse subject = \"DSA\";\n\n// -------------------\n// CORRECT ANSWERS\n// -------------------\nconst correctAnswers = {\n  Q1: \"A\",\n  Q2: \"B\",\n  Q3: \"A\",\n  Q4: \"C\"\n};\n\n// -------------------\n// TOPIC MAP\n// -------------------\nconst topicMap = {\n  Q1: \"Process Scheduling\",\n  Q2: \"Deadlocks\",\n  Q3: \"Memory Management\",\n  Q4: \"Paging\"\n};\n\n// -------------------\nlet score = 0;\nlet weakTopics = [];\n\nObject.keys(correctAnswers).forEach(q => {\n  if (data[q]?.toUpperCase() === correctAnswers[q]) {\n    score++;\n  } else {\n    weakTopics.push(topicMap[q]);\n  }\n});\n\n// remove duplicates\nweakTopics = [...new Set(weakTopics)];\n\n// -------------------\n// MESSAGE\n// -------------------\nconst message = `📊 Quiz Result (Day ${data.Day})\n\nSubject: ${subject}\n\nScore: ${score} / 4\n\n🧠 Weak Areas:\n${weakTopics.length > 0 \n  ? weakTopics.map(t => `• ${t}`).join(\"\\n\") \n  : \"None 🎉\"}\n\n🔥 Focus on these tomorrow!`;\n\nreturn [\n  {\n    json: {\n      day: data.Day,\n      subject,\n      score,\n      weakTopics,\n      message\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        336,
+        -16
+      ],
+      "id": "c283d51e-e687-437a-81c3-0c9a1853c18f",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "chatId": "1391295870",
+        "text": "={{$json[\"message\"]}}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        576,
+        -16
+      ],
+      "id": "76b960c8-38cb-4711-a54b-6f8da1ef0b46",
+      "name": "Send a text message",
+      "webhookId": "ebf917ba-7c61-44fa-8abc-8be0dd775a8a",
+      "credentials": {
+        "telegramApi": {
+          "id": "el23311QQr1Cc5GZ",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "80f4d8d2-e186-4760-95a9-50953be78851",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "7ff96f2d046d5eff1b95104bc5153a5ae2fc0a376533b305dd7c47af2ece7942"
+  },
+  "id": "0xOWafRwjd1wpjLI",
+  "tags": []
+}

@@ -1,0 +1,191 @@
+{
+  "name": "Fetch Study Plan",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "get-plan",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "15f1fbbf-12d0-4c4b-99a0-2c2b45b8a8fb",
+      "name": "Webhook",
+      "webhookId": "c8318fe1-4abf-415b-bbd2-13765edd2faf"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1m6b1AlqCeEKTpmG7xCwwaluf6JDXE8SXwtarQmlWoSo",
+          "mode": "list",
+          "cachedResultName": "RPA Project",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1m6b1AlqCeEKTpmG7xCwwaluf6JDXE8SXwtarQmlWoSo/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1m6b1AlqCeEKTpmG7xCwwaluf6JDXE8SXwtarQmlWoSo/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        208,
+        0
+      ],
+      "id": "85b353fc-dae5-4f69-afc8-fdaf3c50563b",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "a4mZmfmtuMd6XbAI",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "b2f83cbf-3d33-4d1a-af99-7d86d1a5e173",
+              "leftValue": "={{$json[\"name\"]}}",
+              "rightValue": "={{$items(\"Webhook\")[0].json[\"body\"][\"name\"]}}",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        416,
+        0
+      ],
+      "id": "72c069a4-7ae0-485f-9e75-f70f8b227a62",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4007bed7-7905-4236-aeeb-8f5439d36329",
+              "name": "study_plan",
+              "value": "={{$json[\"study_plan\"]}}",
+              "type": "string"
+            },
+            {
+              "id": "28d2d4c1-26d2-47c2-9c37-ab39a23db0d7",
+              "name": "name",
+              "value": "={{$json[\"name\"]}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        624,
+        -96
+      ],
+      "id": "19969c40-5cbe-4324-b686-8b971b7f2535",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        832,
+        -96
+      ],
+      "id": "3c8362ab-5be5-4f98-a87e-186939328a43",
+      "name": "Respond to Webhook"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "c5394533-7fd7-4183-9f4d-b87f1adc2236",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "7ff96f2d046d5eff1b95104bc5153a5ae2fc0a376533b305dd7c47af2ece7942"
+  },
+  "id": "ZZk3X4VVfONyJFiz",
+  "tags": []
+}
